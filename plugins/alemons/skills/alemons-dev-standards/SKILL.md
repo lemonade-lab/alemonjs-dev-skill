@@ -1,6 +1,6 @@
 ---
 name: alemons-dev-standards
-description: 从空目录初始化、开发、构建、安装、维护、升级和审查 ALemonJS 插件及机器人工程。涵盖 defineChildren、Router DSL、事件与消息、Context、Expose、资源生命周期、TypeScript 构建、可选的 LvyJS 和 JSXP 集成、性能与离线测试。
+description: 从空目录初始化、开发、构建、安装、维护、升级和审查 ALemonJS 插件及机器人工程。涵盖 defineChildren、Router DSL、事件与消息、Context、Expose、Console 管理面板挂载与登录鉴权、资源生命周期、TypeScript 构建、可选的 LvyJS 和 JSXP 集成、性能与离线测试。
 ---
 
 # alemonjs通用开发和工程规范
@@ -11,7 +11,7 @@ description: 从空目录初始化、开发、构建、安装、维护、升级�
 
 空目录或没有项目上下文时先读 [从零创建](references/start.md)。确定用户要的是独立插件还是宿主，用 [生成器](scripts/init-project.mjs) 写入完整工程。已有项目直接进入下面的工作流程。不要依赖外部示例仓库。
 
-1. 检查 Node.js、包管理器和目标目录。生成最小工程，按需追加 JSXP 或只读面板。把示例替换为目标功能，保留对应的可执行测试。
+1. 检查 Node.js、包管理器和目标目录。生成最小工程，按需追加 JSXP、只读 HTTP 路由或 Console 前后端。把示例替换为目标功能，保留对应的可执行测试。
 2. 安装依赖，做类型检查、构建和离线分发。验证开发与构建入口能启动到就绪状态，结束本次临时进程。
 3. 独立插件要在另一个宿主中安装最终包并调用。平台、发布及升级看 [宿主与交付](references/delivery.md)。缺少真实账号时完成离线部分并说明边界。
 
@@ -27,6 +27,7 @@ description: 从空目录初始化、开发、构建、安装、维护、升级�
 |---|---|
 | 查看 Hook、方法参数、返回值和公开导出 | [API 查询](references/api.md) |
 | 安装、启动、消息和构建故障 | [故障定位](references/troubleshooting.md) |
+| Console 管理面板、登录鉴权、前后端读写 | [真实宿主挂载与浏览器验收](references/console.md) |
 | 多轮交互、后台任务、跨插件权限与面板协同 | [联合验证](references/integration.md) |
 | 识别工程、依赖、注册入口 | [项目识别](references/projects.md) |
 | 新建插件、模块边界、构建与打包 | [工程设计](references/engineering.md) |

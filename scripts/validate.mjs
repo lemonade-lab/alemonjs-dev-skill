@@ -30,7 +30,7 @@ for (const path of ['README.md', ...['SKILL.md', ...refs.map(f => 'references/' 
     if (!link.includes('://')) assert.ok(existsSync(resolve(dirname(file), link)), link)
   }
 }
-for (const script of ['bench-router', 'check-runtime', 'check-lifecycle', 'inspect-project', 'init-project', 'api']) {
+for (const script of ['check-console', 'bench-router', 'check-runtime', 'check-lifecycle', 'inspect-project', 'init-project', 'api']) {
   execFileSync(process.execPath, ['--check', resolve(dir, 'scripts', script + '.mjs')])
 }
 console.log(manifest.name, manifest.version, '1 skill,', refs.length, 'references, links OK')
@@ -42,14 +42,20 @@ const scratch = mkdtempSync(resolve(tmpdir(), 'alemon-template-check-'))
 try {
   const create = resolve(dir, 'scripts/init-project.mjs')
   const generate = (...args) => execFileSync(process.execPath,[create,...args],{stdio:'pipe'})
-  for (const flags of [[], ['--host'], ['--panel'], ['--jsxp'], ['--jsxp','--panel']]) {
+  for (const flags of [[], ['--host'], ['--panel'], ['--jsxp'], ['--jsxp','--panel'], ['--console'], ['--jsxp','--console']]) {
     const target = resolve(scratch, flags.join('-') || 'plugin')
     generate(target,...flags)
     const manifest = read(resolve(target,'package.json'))
     const project = JSON.parse(manifest)
     assert.equal(Boolean(project.peerDependencies?.alemonjs), !flags.includes('--host'))
     assert.equal(Boolean(project.dependencies.jsxp), flags.includes('--jsxp'))
-    assert.equal(Boolean(project.dependencies['koa-router']), flags.includes('--panel'))
+    assert.equal(Boolean(project.dependencies['koa-router']), flags.includes('--panel') || flags.includes('--console'))
+    assert.equal(project.alemonjs?.web?.root,flags.includes('--console') ? 'dist' : undefined)
+    if (flags.includes('--console')) {
+      assert.ok(project.files.includes('dist'))
+      assert.ok(existsSync(resolve(target,'frontend/index.html')))
+      assert.ok(project.dependencies['@koa/bodyparser'])
+    }
     assert.ok(existsSync(resolve(target,'.gitignore')))
     for (const file of readdirSync(target,{recursive:true,withFileTypes:true})) {
       if (file.isFile()) assert.doesNotMatch(read(resolve(file.parentPath,file.name)), /@@[A-Z_]+@@/)
@@ -64,7 +70,8 @@ try {
   assert.equal(consumer.scripts.start,'node index.js')
   assert.equal(existsSync(resolve(host,'src')),false)
   assert.throws(()=>generate(resolve(scratch,'invalid'),'--consumer','--panel'),/--consumer/)
-  console.log('5 application variants and clean consumer OK, nonempty targets protected')
+  for (const flag of ['--consumer','--host','--panel']) assert.throws(()=>generate(resolve(scratch,'invalid'),flag,'--console'),/--consumer|--console/)
+  console.log('7 application variants and clean consumer OK, nonempty targets protected')
 } finally {
   rmSync(scratch,{recursive:true,force:true})
 }

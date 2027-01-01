@@ -35,6 +35,8 @@ export const makeExpose = (loadCount: () => Promise<number>) =>
 
 ## HTTP 与面板
 
+需要应用菜单入口时，先读 [Console 挂载与登录](console.md)。同时核对 web.root、打包文件和路由注册。
+
 对照 [联合验证](integration.md) 区分测试挂载、真实 HTTP 与宿主控制台。沿插件注册返回值中的 koaRouter 确认挂载路径、前缀、请求方法和中间件顺序，按需设置 panelTitle。先复用宿主会话，再核对当前操作所需的权限。校验参数、请求体与响应结构。区分未登录、权限不足、输入错误和内部失败。无关路径按约定放行。
 
 有静态页面时检查 package.json 的 alemonjs.web.root、files 与实际构建输出。若由 HTTP 路由提供页面，核对静态文件复制步骤和运行时读取路径。在真实挂载前缀下验证 HTML、资源 URL、接口调用和刷新行为。分别验证读写权限以及卸载后接口是否撤销。

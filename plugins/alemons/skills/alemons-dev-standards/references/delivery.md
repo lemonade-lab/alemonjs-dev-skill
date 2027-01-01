@@ -11,7 +11,7 @@ npm pack --dry-run --ignore-scripts
 npm pack --ignore-scripts
 ```
 
-清单应包含 package.json、lib/index.js 和所有按需加载的文件。检查没有本地配置、凭据和运行数据。将生成的 tgz 安装到另一个兼容宿主的根目录，例如 npm install /absolute/path/alemonjs-example-0.1.0.tgz。检查 npm ls alemonjs，确认宿主与插件共用兼容实例。将以下条目合并到宿主 alemon.config.yaml 的 apps，保留其他条目。
+带 [Console 面板](console.md) 时检查 web.root 下的 index.html 及引用资源确实进入安装包。清单应包含 package.json、lib/index.js 和所有按需加载的文件。检查没有本地配置、凭据和运行数据。将生成的 tgz 安装到另一个兼容宿主的根目录，例如 npm install /absolute/path/alemonjs-example-0.1.0.tgz。检查 npm ls alemonjs，确认宿主与插件共用兼容实例。将以下条目合并到宿主 alemon.config.yaml 的 apps，保留其他条目。
 
 ```yaml
 apps:

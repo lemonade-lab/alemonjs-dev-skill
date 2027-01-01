@@ -27,7 +27,7 @@ npm test
 npm start -- --port 17117
 ```
 
-去掉 --host 创建独立插件。只想验收安装包时使用 --consumer 生成不带示例命令的宿主。若安装出现 ETARGET，按模板选项中的说明核对仓库版本。按需追加 --jsxp 或 --panel。详见[模板选项](plugins/alemons/skills/alemons-dev-standards/references/start.md)和[打包与接入](plugins/alemons/skills/alemons-dev-standards/references/delivery.md)。生成器不覆盖已有文件。
+去掉 --host 创建独立插件。只想验收安装包时使用 --consumer 生成不带示例命令的宿主。若安装出现 ETARGET，按模板选项中的说明核对仓库版本。按需追加 --jsxp 或只读 HTTP 示例 --panel。独立插件可用 --console 生成[完整管理面板](plugins/alemons/skills/alemons-dev-standards/references/console.md)。详见[模板选项](plugins/alemons/skills/alemons-dev-standards/references/start.md)和[打包与接入](plugins/alemons/skills/alemons-dev-standards/references/delivery.md)。生成器不覆盖已有文件。
 
 ## 使用
 
@@ -44,6 +44,8 @@ node "$SKILL_DIR/scripts/check-runtime.mjs"
 node "$SKILL_DIR/scripts/check-lifecycle.mjs"
 node "$SKILL_DIR/scripts/bench-router.mjs"
 ```
+
+在隔离的本机环境运行 `node "$SKILL_DIR/scripts/check-console.mjs"` 可用 Chrome 复测临时宿主的登录、面板挂载、读写、刷新和退出。
 
 在本仓库运行 node scripts/verify-starter.mjs 进行联网集成测试。它在独立临时目录生成项目、安装依赖、编译、测试、打包，并在新宿主通过插件包分发消息。测试成功后自动清理，失败时保留临时目录供诊断。
 
