@@ -1,0 +1,4 @@
+interface:
+  display_name: "alemonjs通用开发和工程规范"
+  short_description: "从零创建、开发、测试和安装 ALemonJS 应用与插件"
+  default_prompt: "使用 $alemons-dev-standards 识别现有工程或从空目录创建项目，完成开发、构建和验证。"
