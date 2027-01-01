@@ -15,11 +15,14 @@ commands.use({
 }, () => import('./echo'))
 commands.use('count', () => import('./state'))
 @@CARD_ROUTE@@
+// Keep the same registration object available for host-independent HTTP tests.
+export function register() {
+  return { responseRouter: router.define@@PANEL_REGISTER@@ }
+}
+
 export default defineChildren({
   onCreated() {
     logger.info('[@@NAME@@] ready')
   },
-  register() {
-    return { responseRouter: router.define@@PANEL_REGISTER@@ }
-  }
+  register
 })

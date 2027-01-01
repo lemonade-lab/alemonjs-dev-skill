@@ -41,9 +41,10 @@ npm start -- --port 17117
 node "$SKILL_DIR/scripts/inspect-project.mjs" .
 node "$SKILL_DIR/scripts/api.mjs" useMessage send
 node "$SKILL_DIR/scripts/check-runtime.mjs"
+node "$SKILL_DIR/scripts/check-lifecycle.mjs"
 node "$SKILL_DIR/scripts/bench-router.mjs"
 ```
 
 在本仓库运行 node scripts/verify-starter.mjs 进行联网集成测试。它在独立临时目录生成项目、安装依赖、编译、测试、打包，并在新宿主通过插件包分发消息。测试成功后自动清理，失败时保留临时目录供诊断。
 
-盘点脚本只读包清单与源码，加 --workspace 可扫描直接子项目。运行时脚本和匹配基准使用本地 ALemonJS，均不加载目标插件。
+盘点脚本只读包清单与源码，加 --workspace 可扫描直接子项目。运行时脚本、[多轮交互与生命周期联合检查](plugins/alemons/skills/alemons-dev-standards/references/integration.md)和匹配基准使用本地 ALemonJS，均不加载目标插件。

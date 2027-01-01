@@ -38,7 +38,7 @@ const pkg = consumer ? {
     ...(!host ? {alemonjs:framework} : {}),
     lvyjs:'0.4.0', typescript:'5.9.3', '@types/node':'^22.15.0',
     ...(card ? {'@types/react':'^19.0.0'} : {}),
-    ...(panel ? {'@types/koa-router':'7.4.9'} : {})
+    ...(panel ? {'@types/koa-router':'7.4.9', koa:'3.3.1'} : {})
   }
 }
 const files = new Map([['package.json', JSON.stringify(pkg,null,2)+'\n']])

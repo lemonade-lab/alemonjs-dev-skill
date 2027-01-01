@@ -35,11 +35,14 @@ export const makeExpose = (loadCount: () => Promise<number>) =>
 
 ## HTTP 与面板
 
-沿插件注册返回值中的 koaRouter 确认挂载路径、前缀、请求方法和中间件顺序，按需设置 panelTitle。先复用宿主会话，再核对当前操作所需的权限。校验参数、请求体与响应结构。区分未登录、权限不足、输入错误和内部失败。无关路径按约定放行。
+对照 [联合验证](integration.md) 区分测试挂载、真实 HTTP 与宿主控制台。沿插件注册返回值中的 koaRouter 确认挂载路径、前缀、请求方法和中间件顺序，按需设置 panelTitle。先复用宿主会话，再核对当前操作所需的权限。校验参数、请求体与响应结构。区分未登录、权限不足、输入错误和内部失败。无关路径按约定放行。
 
 有静态页面时检查 package.json 的 alemonjs.web.root、files 与实际构建输出。若由 HTTP 路由提供页面，核对静态文件复制步骤和运行时读取路径。在真实挂载前缀下验证 HTML、资源 URL、接口调用和刷新行为。分别验证读写权限以及卸载后接口是否撤销。
 
 ## 生命周期
+
+ALemonJS 2.2.3 的 createTestApp.mount 和本地启动实测均先调用 onCreated 再调用 register。在 register 中首次赋值服务、在 onCreated 中捕获该变量会导致定时回调访问未初始化对象。不同版本不要依靠隐含顺序。推荐用工厂为每个实例创建服务，通过同一个惰性访问器供两个入口使用。首次使用时初始化，注销后清空。异步初始化要复用同一 Promise。
+
 
 - register 返回路由与能力。onCreated 在插件生命周期内启动。对自建连接和订阅可用 trackResource(resource, dispose, kind)，例如 const release = trackResource(client, c => c.close(), 'client')。提前释放可 await release()。清理职责只归一处，避免同一资源被两条路径重复关闭。
 - 调度优先使用框架导出的 setTimeout、setInterval、setCron。显式别名区分原生函数。需要暂停和恢复时检查 pauseSchedule、resumeSchedule、listSchedule。任务执行时间可能超过调度间隔，按资源加互斥并在 finally 清理，记录跳过和失败。

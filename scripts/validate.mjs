@@ -30,7 +30,7 @@ for (const path of ['README.md', ...['SKILL.md', ...refs.map(f => 'references/' 
     if (!link.includes('://')) assert.ok(existsSync(resolve(dirname(file), link)), link)
   }
 }
-for (const script of ['bench-router', 'check-runtime', 'inspect-project', 'init-project', 'api']) {
+for (const script of ['bench-router', 'check-runtime', 'check-lifecycle', 'inspect-project', 'init-project', 'api']) {
   execFileSync(process.execPath, ['--check', resolve(dir, 'scripts', script + '.mjs')])
 }
 console.log(manifest.name, manifest.version, '1 skill,', refs.length, 'references, links OK')

@@ -43,7 +43,7 @@ npm test 先执行 lvy build，再对 lib 运行测试。预期至少一个通�
 - src/index.ts 装配路由和按需导入。修改指令时同时修改 test/plugin.test.mjs 的输入和预期。src/echo.ts 展示 route.param 读取已校验参数。
 - src/state.ts 在写入前检查框架事件的 IsMaster。alemon.config.yaml 中 master_id 是平台用户 ID 字符串列表，不配置时默认拒绝。只为确认的主体配置权限。示例按包名保存单进程计数，使用 withFileQueue 串行读改写，writeAtomicFile 落盘。可用 ALEMON_EXAMPLE_DATA 指定数据根目录。测试使用独立临时目录，不依赖真实账号。
 - --jsxp 提供 /card 和 /preview 预览路由。执行 npm run view 查看本地预览服务的实际地址。测试要求渲染器可用，校验图片与按钮节点同发，并把按钮实际载荷作为新消息分发。渲染失败会返回文本，测试仍应失败以暴露缺失的图片能力。
-- --panel 注册相对路径 /api/status，返回只读 HTML。按宿主分配的挂载前缀访问。直接测试中间件只覆盖响应与放行，宿主的鉴权和面板入口单独验证。面板示例沿用该框架版本所声明的 koa-router 类型。
+- --panel 注册相对路径 /api/status，返回只读 HTML。按宿主分配的挂载前缀访问。测试在 127.0.0.1 的临时端口挂载 register 返回的路由，覆盖拒绝、读取、非 GET 请求和无关路径。鉴权桩只在测试中有效，宿主的鉴权和页面入口仍需单独验证。面板示例沿用该框架版本所声明的 koa-router 类型。
 - 交付前按需求移除示例命令、示例权限与计数文件写入，替换相应测试。保留生成的锁文件。alemon.config.yaml 默认忽略提交，分发时提供脱敏配置样例。
 
 ## 官方脚手架路径

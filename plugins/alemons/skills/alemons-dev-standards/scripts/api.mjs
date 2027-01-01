@@ -6,9 +6,10 @@ const req = createRequire(resolve('package.json'))
 const args = process.argv.slice(2)
 const entryName = args.find(a => a.startsWith('--from='))?.slice(7) ?? 'alemonjs'
 if (!/^alemonjs(?:\/[a-z0-9-]+)*$/.test(entryName)) throw Error('Expected an ALemonJS package export')
-const [symbol, ...members] = args.filter(a => !a.startsWith('--from='))
+const full = args.includes('--full')
+const [symbol, ...members] = args.filter(a => a !== '--full' && !a.startsWith('--from='))
 if (args.includes('--help')) {
-  console.log('node api.mjs [--from=alemonjs/testing] [--all | symbol [method ...]]')
+  console.log('node api.mjs [--from=alemonjs/testing] [--full] [--all | --types | symbol [member ...]]')
   process.exit(0)
 }
 let ts
@@ -25,17 +26,21 @@ const names = exports.filter(s => lookup(s).flags & ts.SymbolFlags.Value).map(s 
 let version = 'unknown'
 try { version = req('alemonjs/package').version } catch {}
 console.log(entryName, version, entry)
-if (!symbol || symbol === '--all') {
+if (symbol === '--types') {
+  console.log(exports.filter(s => lookup(s).flags & ts.SymbolFlags.Type).map(s => s.name).sort().join(' '))
+} else if (!symbol || symbol === '--all') {
   console.log(names.filter(n => symbol || /^use[A-Z]/.test(n)).join(' '))
 } else {
   const exp = exports.find(s => s.name === symbol)
-  if (!exp || !names.includes(symbol)) throw Error('Missing export: '+symbol)
+  if (!exp) throw Error('Missing export: '+symbol)
   const s = lookup(exp)
-  const type = checker.getTypeOfSymbolAtLocation(s,s.valueDeclaration ?? file)
+  const typeOnly = !names.includes(symbol)
+  const type = typeOnly ? checker.getDeclaredTypeOfSymbol(s) : checker.getTypeOfSymbolAtLocation(s,s.valueDeclaration ?? file)
+  const show = (value,limit = 1200) => console.log(full || value.length <= limit ? value : value.slice(0,limit)+' … [--full]')
   const flags = ts.TypeFormatFlags.NoTruncation
   const signatures = type.getCallSignatures()
   const sig = x => checker.signatureToString(x, file, flags)
-  const result = signatures[0]?.getReturnType() ?? type
+  const result = typeOnly ? type : signatures[0]?.getReturnType() ?? type
   const object = checker.isTupleType(result) ? checker.getTypeArguments(result)[0] : result
   const visible = m => m && !m.name.startsWith('#') && !m.declarations?.some(d =>
     ts.getCombinedModifierFlags(d) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected))
@@ -43,27 +48,38 @@ if (!symbol || symbol === '--all') {
   if (members.length) {
     let receiver = object
     for (const [index, member] of members.entries()) {
-      const field = receiver.getProperty(member) ?? (index === 0 ? instance?.getProperty(member) : undefined)
+      const staticField = receiver.getProperties().find(f => f.name === member)
+      const field = staticField ?? (index === 0 ? instance?.getProperty(member) : undefined)
       if (!visible(field)) {
         const keys = receiver.getProperties().filter(visible).map(m => m.name)
         throw Error('Missing member: '+member+'. Available: '+keys.slice(0,40).join(', '))
       }
       const t = checker.getTypeOfSymbolAtLocation(field,field.valueDeclaration ?? file)
       if (index === members.length - 1) {
-        console.log(members.join('.'),checker.typeToString(t,file,flags))
+        show(members.join('.')+' '+checker.typeToString(t,file,flags))
       } else {
         const returned = t.getCallSignatures()[0]?.getReturnType() ?? t
         receiver = checker.getNonNullableType(checker.getAwaitedType(returned) ?? returned)
         if (checker.isTupleType(receiver)) receiver = checker.getTypeArguments(receiver)[0]
       }
     }
+  } else if (typeOnly) {
+    const fields = type.getProperties().filter(visible)
+    let detail = checker.typeToString(type,file,flags | ts.TypeFormatFlags.InTypeAlias)
+    if (detail.startsWith(symbol) && fields.length) {
+      detail = fields.map(m => {
+        const field = checker.getTypeOfSymbolAtLocation(m,m.valueDeclaration ?? file)
+        return m.name+(m.flags & ts.SymbolFlags.Optional ? '?' : '')+': '+checker.typeToString(field,file,flags)
+      }).join('\n')
+    }
+    show(detail)
   } else {
     for (const signature of signatures) {
       const text = sig(signature)
-      console.log(symbol+text.slice(0,420)+(text.length>420?' …':''))
+      show(symbol+text,420)
     }
     const members = object.getProperties().filter(visible).map(m=>m.name)
-    if (members.length) console.log('Members:',members.join(' '))
+    if (members.length && !(object.flags & ts.TypeFlags.Primitive)) show('Members: '+members.join(' '))
     if (type.getConstructSignatures().length) console.log('Instance:',instance.getProperties().filter(visible).map(m=>m.name).join(' '))
   }
 }

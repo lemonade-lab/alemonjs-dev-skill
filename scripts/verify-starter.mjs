@@ -32,8 +32,14 @@ const api = join(script,'..','api.mjs')
 for (const [args,match] of [
   [['--from=alemonjs/testing','createTestApp','dispatch'], /TestRunResult/],
   [['--from=alemonjs/file-storage','withFileQueue'], /Promise/],
-  [['Format','createButtonGroup','addButton'], /FormatButtonGroup/]
+  [['Format','createButtonGroup','addButton'], /FormatButtonGroup/],
+  [['ContextAction'], /pass:.*close:/],
+  [['ActionContext'], /Target.*ActionTarget/],
+  [['Expose','call'], /protocol: string, provider: string/],
+  [['ExposeCallResult'], /outcome:.*not_started/],
+  [['MediaSendResult','code'], /ResultCode/]
 ]) assert.match(execFileSync(process.execPath,[api,...args],{cwd:plugin,encoding:'utf8'}),match)
+run(host,process.execPath,join(script,'..','check-lifecycle.mjs'))
 writeFileSync(join(host,'installed.mjs'),`
 import assert from 'node:assert/strict'
 import { createTestApp } from 'alemonjs/testing'
