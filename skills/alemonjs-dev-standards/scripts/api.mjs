@@ -5,17 +5,18 @@ import { existsSync } from 'node:fs'
 const req = createRequire(resolve('package.json'))
 const args = process.argv.slice(2)
 const entryName = args.find(a => a.startsWith('--from='))?.slice(7) ?? 'alemonjs'
-if (!/^alemonjs(?:\/[a-z0-9-]+)*$/.test(entryName)) throw Error('Expected an ALemonJS package export')
+if (entryName !== 'jsxp' && !/^alemonjs(?:\/[a-z0-9-]+)*$/.test(entryName)) throw Error('Expected an ALemonJS package export or jsxp')
 const full = args.includes('--full')
 const [symbol, ...members] = args.filter(a => a !== '--full' && !a.startsWith('--from='))
 if (args.includes('--help')) {
-  console.log('node api.mjs [--from=alemonjs/testing] [--full] [--all | --types | symbol [member ...]]')
+  console.log('node api.mjs [--from=alemonjs/testing | --from=jsxp] [--full] [--all | --types | symbol [member ...]]')
   process.exit(0)
 }
 let ts
 try { ts = req('typescript') } catch { throw Error('Run in a project with TypeScript and ALemonJS installed.') }
 const options = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, target: ts.ScriptTarget.ESNext, skipLibCheck: true, strict: true, noEmit: true, types: [] }
-const entry = ts.resolveModuleName(entryName, resolve('src/index.ts'), options, ts.sys).resolvedModule?.resolvedFileName
+const resolved = ts.resolveModuleName(entryName, resolve('src/index.ts'), options, ts.sys).resolvedModule
+const entry = resolved?.resolvedFileName
 if (!entry || !existsSync(entry)) throw Error('Cannot resolve '+entryName+' types from the current project')
 const program = ts.createProgram([entry],options)
 const checker = program.getTypeChecker()
@@ -23,8 +24,7 @@ const file = program.getSourceFile(entry)
 const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(file))
 const lookup = sym => sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym
 const names = exports.filter(s => lookup(s).flags & ts.SymbolFlags.Value).map(s => s.name).sort()
-let version = 'unknown'
-try { version = req('alemonjs/package').version } catch {}
+const version = resolved.packageId?.version ?? 'unknown'
 console.log(entryName, version, entry)
 if (symbol === '--types') {
   console.log(exports.filter(s => lookup(s).flags & ts.SymbolFlags.Type).map(s => s.name).sort().join(' '))

@@ -2,12 +2,13 @@ import { mkdir, readdir, writeFile, readFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const [target, ...flags] = process.argv.slice(2)
-const usage = 'node init-project.mjs <empty-directory> [--host | --consumer] [--jsxp] [--panel | --console] [--name=alemonjs-example]'
+const usage = 'node init-project.mjs <empty-directory> [--host | --consumer] [--no-commands] [--jsxp] [--panel | --console] [--name=alemonjs-example]'
 if (target === '--help') { console.log(usage); process.exit(0) }
-if (!target || target.startsWith('-') || flags.some(x => !['--host','--consumer','--jsxp','--panel','--console'].includes(x) && !x.startsWith('--name='))) throw Error(usage)
+if (!target || target.startsWith('-') || flags.some(x => !['--host','--consumer','--no-commands','--jsxp','--panel','--console'].includes(x) && !x.startsWith('--name='))) throw Error(usage)
 const consumer = flags.includes('--consumer')
-if (consumer && flags.some(f=>['--host','--jsxp','--panel','--console'].includes(f))) throw Error('--consumer is a host without application routes or optional features')
+if (consumer && flags.some(f=>['--host','--no-commands','--jsxp','--panel','--console'].includes(f))) throw Error('--consumer is a host without application routes or optional features')
 const host = flags.includes('--host') || consumer
+const empty = flags.includes('--no-commands')
 const card = flags.includes('--jsxp')
 const web = flags.includes('--console')
 if (web && (host || flags.includes('--panel'))) throw Error('--console is a standalone plugin. Use a separate --consumer host.')
@@ -56,12 +57,23 @@ const vars = {
   PANEL_REGISTER:panel ? ", koaRouter: panel, panelTitle: 'Example'" : '',
   CARD_ROUTE:card ? "commands.use('card', () => import('./card'))" : '',
 }
-const templates = consumer ? ['index.js','alemon.config.yaml','gitignore'] : ['app.ts','index.js','tsconfig.json','lvy.config.ts','alemon.config.yaml','gitignore','src/index.ts','src/echo.ts','src/state.ts','test/plugin.test.mjs',...(card ? ['src/card.tsx','src/preview.tsx','jsxp.config.tsx','test/card.test.mjs'] : []),...(web ? [
-  'frontend/index.html','frontend/src/main.ts','frontend/src/style.css','src/console.ts','test/console.test.mjs'
-] : panel ? ['src/panel.ts','test/panel.test.mjs'] : [])]
+const templates = ['index.js','alemon.config.yaml','gitignore']
+if (!consumer) {
+  templates.push('app.ts','tsconfig.json','lvy.config.ts')
+  if (empty) templates.push('src/empty.ts','test/empty.test.mjs')
+  else templates.push('src/index.ts','src/echo.ts','src/state.ts','test/plugin.test.mjs')
+  if (card && empty) templates.push('empty.config.tsx')
+  else if (card) templates.push('src/card.tsx','src/preview.tsx','jsxp.config.tsx','test/card.test.mjs')
+  if (web) templates.push('frontend/index.html','frontend/src/main.ts','frontend/src/style.css','src/console.ts','test/console.test.mjs')
+  else if (panel) templates.push('src/panel.ts','test/panel.test.mjs')
+}
+const destinations = new Map([
+  ['src/empty.ts','src/index.ts'],['empty.config.tsx','jsxp.config.tsx'],
+  ['src/console.ts','src/panel.ts'],['test/console.test.mjs','test/panel.test.mjs']
+])
 for (const file of templates) {
   const content = await readFile(join(assets, file+'.tpl'),'utf8')
-  const output = web ? file.replace(/^(src|test)\/console\./, '$1/panel.') : file
+  const output = destinations.get(file) ?? file
   files.set(output === 'gitignore' ? '.gitignore' : output,content.replace(/@@([A-Z_]+)@@/g,(_,key)=>vars[key]??(()=>{throw Error(key)})()))
 }
 if (web) {

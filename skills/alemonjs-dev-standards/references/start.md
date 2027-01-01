@@ -9,6 +9,7 @@
 | 独立开发并安装到宿主 | 默认 | 框架为 peer 依赖并在本地安装开发版本 |
 | 自己运行机器人 | --host | 框架为运行依赖，含开发和构建启动入口 |
 | 只加载外部安装包的验收宿主 | --consumer | 只有启动入口和配置，无示例指令，无构建步骤。不能与其他形态组合。 |
+| 自建命令或迁移已有功能 | 追加 --no-commands | 空路由与挂载测试，无 ping、echo、count、card 注册。可叠加 --jsxp 生成空预览配置 |
 | 需要图片和按钮 | 追加 --jsxp | TSX 组件、渲染处理器、预览配置和测试 |
 | 需要 Console 前后端 | 独立插件追加 --console | [应用面板](console.md)、相对资源、JSON 读写与版本冲突测试 |
 | 只需只读 HTTP 页面 | 追加 --panel | Koa 路由、HTML 响应、挂载和放行测试 |
@@ -21,6 +22,12 @@
 npm view alemonjs@2.2.3 version --registry=https://registry.npmjs.org
 npm install --registry=https://registry.npmjs.org
 ```
+
+## 接入自己的路由
+
+用 `node "$SKILL_DIR/scripts/init-project.mjs" ./plugin --no-commands --jsxp --name=alemonjs-example` 从空路由开始。入口仍用 register 返回 responseRouter。按需添加处理器、JSXP 页面和有实际断言的分发测试。初始测试只验证挂载与无关输入不产生回复，不能作为功能验收。--consumer 只用于安装外部包，不能同时指定 --no-commands。
+
+已经使用普通模板时，在同一次修改中同步处理入口动态导入、示例源码、JSXP 配置和示例测试。删除文件后检查构建目录有无残留模块，再用 npm pack --dry-run --ignore-scripts 核对最终文件。
 
 ## 最短可运行路径
 

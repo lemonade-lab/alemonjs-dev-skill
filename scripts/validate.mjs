@@ -56,7 +56,7 @@ const scratch = mkdtempSync(resolve(tmpdir(), 'alemonjs-template-check-'))
 try {
   const create = resolve(dir, 'scripts/init-project.mjs')
   const generate = (...args) => execFileSync(process.execPath,[create,...args],{stdio:'pipe'})
-  for (const flags of [[], ['--host'], ['--panel'], ['--jsxp'], ['--jsxp','--panel'], ['--console'], ['--jsxp','--console']]) {
+  for (const flags of [[], ['--host'], ['--panel'], ['--jsxp'], ['--jsxp','--panel'], ['--console'], ['--jsxp','--console'], ['--no-commands'], ['--no-commands','--jsxp'], ['--no-commands','--console'], ['--host','--panel','--no-commands']]) {
     const target = resolve(scratch, flags.join('-') || 'plugin')
     generate(target,...flags)
     const manifest = read(resolve(target,'package.json'))
@@ -69,6 +69,12 @@ try {
       assert.ok(project.files.includes('dist'))
       assert.ok(existsSync(resolve(target,'frontend/index.html')))
       assert.ok(project.dependencies['@koa/bodyparser'])
+    }
+    if (flags.includes('--no-commands')) {
+      assert.doesNotMatch(read(resolve(target,'src/index.ts')), /commands.use|import\(/)
+      for (const file of ['src/echo.ts','src/preview.tsx','src/card.tsx','src/state.ts','test/card.test.mjs'])
+        assert.ok(!existsSync(resolve(target,file)))
+      assert.ok(existsSync(resolve(target,'test/empty.test.mjs')))
     }
     assert.ok(existsSync(resolve(target,'.gitignore')))
     for (const file of readdirSync(target,{recursive:true,withFileTypes:true})) {
@@ -85,7 +91,8 @@ try {
   assert.equal(existsSync(resolve(host,'src')),false)
   assert.throws(()=>generate(resolve(scratch,'invalid'),'--consumer','--panel'),/--consumer/)
   for (const flag of ['--consumer','--host','--panel']) assert.throws(()=>generate(resolve(scratch,'invalid'),flag,'--console'),/--consumer|--console/)
-  console.log('7 application variants and clean consumer OK, nonempty targets protected')
+  assert.throws(()=>generate(resolve(scratch,'invalid'),'--consumer','--no-commands'),/--consumer/)
+  console.log('11 application variants and clean consumer OK, nonempty targets protected')
 } finally {
   rmSync(scratch,{recursive:true,force:true})
 }

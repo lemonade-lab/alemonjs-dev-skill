@@ -54,6 +54,15 @@ group.use('begin',async()=>async()=>{
 })
 group.use('ping',async()=>async()=>reply('pong'))
 
+// Hold one dispatch open at a known point without relying on timer sleeps.
+const entered = Promise.withResolvers()
+const release = Promise.withResolvers()
+group.use('hold',async()=>async()=>{
+  entered.resolve()
+  await release.promise
+  await reply('released')
+})
+
 const allow = (_,ctx) => ctx.callerApp === 'example-client'
 const expose = Expose.create().provide({
   name:'example.switch',version:'1',description:'Test switch',
@@ -137,6 +146,15 @@ try {
   await fire('/begin','input')
   await fire('yes','confirm')
   await fire('/cancel','cancelled')
+  const pending = fire('/hold','released')
+  try {
+    await Promise.race([entered.promise,pending.then(()=>assert.fail('hold handler did not start'))])
+    await assert.rejects(async()=>app.unmount(provider),/Wait for event executions/)
+    assert.deepEqual(lifecycle,['created','register'])
+  } finally {
+    release.resolve()
+    await pending
+  }
   await fire('/begin','input')
   await app.unmount(provider)
   assert.deepEqual(lifecycle,['created','register','disposed'])
@@ -145,9 +163,10 @@ try {
   assert.equal(ticks,before)
   await app.mount(plugin,{},provider)
   await fire('after reload',null)
+  await fire('/ping','pong')
   await app.clock.advance(1000)
   assert.equal(ticks,before+1)
-  console.log('PASS: lifecycle order, scope isolation, pass, cancel, expiry, Expose authorization, clock, delivery targets and remount')
+  console.log('PASS: lifecycle order, scope isolation, pass, cancel, expiry, Expose authorization, clock, delivery targets, busy unmount and remount')
 } finally {
   await app.dispose()
 }

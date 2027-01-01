@@ -1,5 +1,7 @@
 # 按目标版本查询 API
 
+JSXP 项目还可以运行 `node "$SKILL_DIR/scripts/api.mjs" --from=jsxp RenderOptions` 查看当前版本可用选项。用 `--from=jsxp renderComponentIsHtmlToBuffer` 核对渲染调用。
+
 优先从项目安装包根导出定位能力。下表按 ALemonJS 2.2.3 的用途分类；平台支持范围、重载和参数以当前项目为准。
 
 | 任务 | 优先查询 |

@@ -60,3 +60,26 @@ number 允许小数。对页码或整数标识另做 Number.isSafeInteger 与范
 ## 验证
 
 用真实注册入口测试合法输入、缺参、额外参数、空格、前缀、别名、冲突路径和禁用事件。增加一个后续处理器记录到达次数，分别断言回复、服务调用和放行次数。交互事件有自己的事件类型和载荷，单独测试。
+
+## 正则路由与多次提及
+
+固定命令优先用 group.use。需要保留可选前缀、空格细节或旧文本语法时，可用 router.res。此例把最后一个非机器人提及当作查询对象，未提及时默认自己。目标选择与操作授权分别处理。不要把被提及者当操作者或使用其私有凭据。
+
+```ts
+import { Router, useEvent, useMessage, Format } from 'alemonjs'
+const router = Router.create()
+router.res({
+  events: ['message.create', 'private.message.create'],
+  regular: /^(?:#|＃)?查看状态$/
+}, async () => async () => {
+  const [ctx, next] = useEvent({ selects: ['message.create','private.message.create'] })
+  if (!ctx.match.selects) return next()
+  const e = ctx.current
+  const target = e.MessageMentions?.filter(m => m.UserId && m.UserId !== e.BotId).at(-1)?.UserId ?? e.UserId
+  const scope = target === e.UserId ? '本人' : '已指定对象'
+  await useMessage()[0].send({format: Format.create().addText(scope)})
+})
+export default router.define
+```
+
+只对确实允许的输入开放裸词。若用正则粗筛后还需解析参数，不属于当前插件的输入要显式放行。测试事件可以在 dispatch 前设置 `event.MessageMentions = [{UserId:'first'}, {UserId:'second'}]`。另测只有机器人提及、最后一个是本人、群与私聊、其他插件同前缀。核实实际适配器是否同时把提及写进 MessageText，再决定如何清理。

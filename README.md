@@ -47,7 +47,7 @@ npm test
 npm start -- --port 17117
 ```
 
-去掉 --host 创建独立插件。只想验收安装包时使用 --consumer 生成不带示例命令的宿主。若安装出现 ETARGET，按模板选项中的说明核对仓库版本。按需追加 --jsxp 或只读 HTTP 示例 --panel。独立插件可用 --console 生成[完整管理面板](skills/alemonjs-dev-standards/references/console.md)。详见[模板选项](skills/alemonjs-dev-standards/references/start.md)和[打包与接入](skills/alemonjs-dev-standards/references/delivery.md)。生成器不覆盖已有文件。
+去掉 --host 创建独立插件。自建全部指令或迁移时可追加 --no-commands，保留空路由和挂载测试。只想验收安装包时使用 --consumer 生成不带示例命令的宿主。若安装出现 ETARGET，按模板选项中的说明核对仓库版本。按需追加 --jsxp 或只读 HTTP 示例 --panel。独立插件可用 --console 生成[完整管理面板](skills/alemonjs-dev-standards/references/console.md)。详见[模板选项](skills/alemonjs-dev-standards/references/start.md)和[打包与接入](skills/alemonjs-dev-standards/references/delivery.md)。生成器不覆盖已有文件。
 
 ## 使用
 
