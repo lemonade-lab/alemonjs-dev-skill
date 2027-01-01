@@ -10,7 +10,7 @@ import { register } from '../lib/index.js'
 test('built UI and API contract without Console login', async t => {
   const html = await readFile(new URL('../dist/index.html',import.meta.url),'utf8')
   assert.match(html,/src="\.\/assets\//)
-  const root = await mkdtemp(join(tmpdir(),'alemon-console-test-'))
+  const root = await mkdtemp(join(tmpdir(),'alemonjs-console-test-'))
   const previous = process.env.ALEMON_EXAMPLE_DATA
   process.env.ALEMON_EXAMPLE_DATA = root
   t.after(async () => {

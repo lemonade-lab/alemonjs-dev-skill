@@ -18,7 +18,7 @@ async function freePort() {
   return port
 }
 
-const root = mkdtempSync(join(tmpdir(), 'alemon-console-'))
+const root = mkdtempSync(join(tmpdir(), 'alemonjs-console-'))
 const plugin = join(root,'plugin')
 const host = join(root,'host')
 const init = fileURLToPath(new URL('./init-project.mjs', import.meta.url))

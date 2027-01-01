@@ -1,5 +1,5 @@
 ---
-name: alemons-dev-standards
+name: alemonjs-dev-standards
 description: 从空目录初始化、开发、构建、安装、维护、升级和审查 ALemonJS 插件及机器人工程。涵盖 defineChildren、Router DSL、事件与消息、Context、Expose、Console 管理面板挂载与登录鉴权、资源生命周期、TypeScript 构建、可选的 LvyJS 和 JSXP 集成、性能与离线测试。
 ---
 

@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
-const script = fileURLToPath(new URL('../plugins/alemons/skills/alemons-dev-standards/scripts/init-project.mjs', import.meta.url))
+const script = fileURLToPath(new URL('../skills/alemonjs-dev-standards/scripts/init-project.mjs', import.meta.url))
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-const root = mkdtempSync(join(tmpdir(), 'alemon-starter-'))
+const root = mkdtempSync(join(tmpdir(), 'alemonjs-starter-'))
 const plugin = join(root, 'plugin')
 const host = join(root, 'host')
 const run = (cwd,command,...args) => execFileSync(command,args,{cwd,stdio:'inherit'})

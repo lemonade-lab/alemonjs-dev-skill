@@ -7,7 +7,7 @@ import { createTestApp } from 'alemonjs/testing'
 import plugin from '../lib/index.js'
 
 test('dispatch, permissions and serialized persistence', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'alemon-example-'))
+  const root = await mkdtemp(join(tmpdir(), 'alemonjs-example-'))
   const old = process.env.ALEMON_EXAMPLE_DATA
   process.env.ALEMON_EXAMPLE_DATA = root
   t.after(async () => {

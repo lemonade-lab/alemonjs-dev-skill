@@ -51,7 +51,7 @@ const dispatch = async (text, groupId = 'a', userId = 'u') => {
   return result.messages.map(m => m.text)
 }
 try {
-  await app.mount(plugin, {}, 'alemons-check')
+  await app.mount(plugin, {}, 'alemonjs-check')
   assert.deepEqual(await dispatch('普通聊天'), [])
   assert.deepEqual(await dispatch('/其他'), [])
   assert.equal(imports, 0)

@@ -1,9 +1,9 @@
 {
-  "name": "alemons",
-  "version": "2.6.0",
+  "name": "alemonjs",
+  "version": "2.7.0",
   "description": "从空目录创建 ALemonJS 宿主与插件，查询本地 API，完成开发、构建、测试和安装。",
   "author": { "name": "lemonade-lab" },
-  "skills": "./skills/",
+  "skills": "./alemonjs-dev-standards/",
   "interface": {
     "displayName": "alemonjs通用开发和工程规范",
     "shortDescription": "开发、调试和验收 ALemonJS 机器人与插件",
